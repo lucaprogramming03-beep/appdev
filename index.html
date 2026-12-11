@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Saint Jude College of Manila - Portal</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+    <style>
+        :root {
+            --navy: #0f294a;
+            --navy-soft: #1d4273;
+            --gold: #d6a838;
+            --surface: #ffffff;
+            --canvas: #f6f8fb;
+            --subtle: #eef2f7;
+            --ink: #16202a;
+            --muted: #6c7a89;
+            --line: #e5eaf0;
+            --ok-bg: #e7f6ed;
+            --ok-text: #1b7a43;
+            --warn-bg: #fff7e0;
+            --warn-text: #9c6500;
+            --bad-bg: #fdecec;
+            --bad-text: #b42318;
+            --info-bg: #e8f1fc;
+            --info-text: #185abd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #e3e8ef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--ink);
+        }
+
+        .phone {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            max-height: 850px;
+            background: var(--canvas);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 50px rgba(15, 41, 74, 0.14);
+        }
+
+        @media (min-width: 460px) {
+            .phone {
+                height: 812px;
+                border-radius: 34px;
+                border: 8px solid #1b2430;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            animation: smoothIn 0.22s ease;
+        }
+
+        .screen.active { display: flex; }
+
+        @keyframes smoothIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Emblem */
+        .emblem {
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: var(--surface);
+            border: 2px solid rgba(214, 168, 56, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 8px 20px rgba(15, 41, 74, 0.08);
+        }
+
+        .emblem svg { width: 42px; height: 42px; fill: var(--navy); }
+
+        /* 1. LOADING */
+        #screen-loading {
+            background: linear-gradient(160deg, var(--navy) 0%, #09192e 100%);
+            color: #fff;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        #screen-loading .emblem {
+            width: 96px;
+            height: 96px;
+            border-radius: 28px;
+            margin-bottom: 1.4rem;
+        }
+
+        #screen-loading h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            line-height: 1.35;
+        }
+
+        .loader-bar {
+            width: 140px;
+            height: 4px;
+            background: rgba(255,255,255,0.16);
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 1.4rem auto 0.75rem;
+        }
+
+        .loader-fill {
+            width: 45%;
+            height: 100%;
+            background: var(--gold);
+            border-radius: 99px;
+            animation: slideBar 1.1s infinite ease-in-out;
+        }
+
+        @keyframes slideBar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(300%); }
+        }
+
+        /* 2. PORTAL */
+        #screen-portal {
+            background: var(--surface);
+            justify-content: center;
+            padding: 2.2rem 1.75rem;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .school-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-top: 1.2rem;
+        }
+
+        #screen-portal h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-top: 0.25rem;
+        }
+
+        #screen-portal p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin: 0.4rem 0 2rem;
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            width: 100%;
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            border: none;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-primary {
+            background: var(--navy);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(15, 41, 74, 0.16);
+        }
+
+        .btn-primary:hover { background: var(--navy-soft); }
+
+        .btn-soft {
+            background: var(--subtle);
+            color: var(--navy);
+            margin-top: 0.65rem;
+        }
+
+        .btn-soft:hover { background: #e2e8f0; }
+
+        .btn-present {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border: 1px solid rgba(27, 122, 67, 0.22);
+            padding: 0.48rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-present:active { transform: scale(0.97); }
+
+        .btn-mini {
+            padding: 0.42rem 0.72rem;
+            border-radius: 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-mini-ok { background: var(--navy); color: #fff; }
+        .btn-mini-danger { background: var(--bad-bg); color: var(--bad-text); }
+        .btn-mini-ghost { background: var(--subtle); color: var(--ink); }
+
+        .text-link {
+            background: none;
+            border: none;
+            color: var(--navy-soft);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.1rem;
+        }
+
+        /* AUTH & REGISTER */
+        .auth-view {
+            background: var(--surface);
+            padding: 1.35rem 1.65rem 2rem;
+            overflow-y: auto;
+        }
+
+        .top-back {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .auth-title h2 {
+            font-size: 1.25rem;
+            color: var(--navy);
+            margin-top: 0.7rem;
+        }
+
+        .demo-pill {
+            background: var(--canvas);
+            border-radius: 12px;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 1.1rem;
+        }
+
+        .demo-pill strong { color: var(--ink); }
+
+        .field { margin-bottom: 0.85rem; }
+        .field label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.72rem 0.82rem;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--canvas);
+            font-size: 0.88rem;
+            color: var(--ink);
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--navy-soft);
+            background: var(--surface);
+        }
+
+        /* Day Checklist Pills */
+        .day-checklist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .day-check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.36rem 0.6rem;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .day-check-pill input[type="checkbox"] {
+            accent-color: var(--navy);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .face-trigger {
+            background: var(--canvas);
+            border-radius: 14px;
+            padding: 0.85rem;
+            text-align: center;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .face-trigger:hover { background: var(--subtle); }
+        .face-trigger span {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-top: 2px;
+        }
+
+        /* APP HEADER & DROPDOWN TASKBAR */
+        .app-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 20;
+        }
+
+        .app-bar.admin-bar {
+            background: var(--navy);
+            border-bottom-color: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .bar-left { display: flex; align-items: center; gap: 10px; }
+
+        .menu-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--subtle);
+            color: var(--navy);
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-bar .menu-btn {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+
+        .bar-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .bar-sub {
+            font-size: 0.68rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .admin-bar .bar-sub { color: rgba(255,255,255,0.7); }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-bar .avatar {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        /* Clean Dropdown Taskbar */
+        .taskbar-dropdown {
+            position: absolute;
+            top: 60px;
+            left: 12px;
+            width: 245px;
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 16px 36px rgba(15, 41, 74, 0.16);
+            border: 1px solid var(--line);
+            z-index: 30;
+            padding: 0.4rem;
+            display: none;
+            animation: popMenu 0.18s ease;
+        }
+
+        .taskbar-dropdown.open { display: block; }
+
+        @keyframes popMenu {
+            from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .nav-item {
+            padding: 0.68rem 0.8rem;
+            border-radius: 11px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+
+        .nav-item:hover { background: var(--canvas); }
+        .nav-item.active {
+            background: var(--info-bg);
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: var(--line);
+            margin: 0.35rem 0.5rem;
+        }
+
+        .nav-item.danger { color: var(--bad-text); }
+
+        /* Content Area */
+        .scroll-area {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .hero-card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 2px 10px rgba(15, 41, 74, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); }
+        .hero-card p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+        .section-card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 2px 10px rgba(15, 41, 74, 0.04);
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            gap: 8px;
+        }
+
+        .card-head h4 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .day-select {
+            padding: 0.42rem 0.7rem;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--canvas);
+            color: var(--navy);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .day-select:focus {
+            outline: none;
+            border-color: var(--navy-soft);
+        }
+
+        .day-header-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--navy-soft);
+            background: var(--info-bg);
+            padding: 0.25rem 0.65rem;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 0.65rem 0 0.35rem;
+        }
+
+        .day-header-tag:first-child { margin-top: 0; }
+
+        .sched-row {
+            background: var(--canvas);
+            border-radius: 12px;
+            padding: 0.72rem 0.85rem;
+            margin-bottom: 0.55rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sched-line {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.35;
+        }
+
+        .sched-line .sched-day { color: var(--navy); font-weight: 700; }
+        .sched-line .sched-time { color: var(--info-text); font-weight: 700; }
+
+        .sched-sub {
+            font-size: 0.74rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .list-item {
+            padding: 0.72rem 0;
+            border-top: 1px solid var(--canvas);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .list-item:first-of-type { border-top: none; padding-top: 0.2rem; }
+
+        .meta-title { font-weight: 600; color: var(--ink); }
+        .meta-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+        .chip {
+            padding: 0.25rem 0.65rem;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .chip-ok { background: var(--ok-bg); color: var(--ok-text); }
+        .chip-warn { background: var(--warn-bg); color: var(--warn-text); }
+        .chip-bad { background: var(--bad-bg); color: var(--bad-text); }
+        .chip-info { background: var(--info-bg); color: var(--info-text); }
+        .chip-neutral { background: var(--subtle); color: var(--muted); }
+
+        .soft-panel {
+            background: var(--canvas);
+            border-radius: 14px;
+            padding: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sub-divider {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0.5rem 0 0.45rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--line);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .grade-box {
+            width: 64px;
+            padding: 0.35rem 0.45rem;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* Face Modal */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 25, 46, 0.75);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            padding: 1.25rem;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 1.4rem;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .cam-circle {
+            width: 205px;
+            height: 205px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 1rem auto;
+            background: #101824;
+            border: 3px solid var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cam-circle video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+
+    <!-- 1. LOADING SCREEN -->
+    <div id="screen-loading" class="screen active">
+        <div class="emblem">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4c1.1 0 2 .9 2 2 0 .74-.4 1.38-1 1.72V18h-2V9.72c-.6-.34-1-.98-1-1.72 0-1.1.9-2 2-2z"/>
+            </svg>
+        </div>
+        <h1>SAINT JUDE COLLEGE<br>OF MANILA</h1>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <p style="font-size: 0.8rem; opacity: 0.75;">Loading school portal...</p>
+    </div>
+
+    <!-- 2. PORTAL SELECTION -->
+    <div id="screen-portal" class="screen">
+        <div class="emblem">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4c1.1 0 2 .9 2 2 0 .74-.4 1.38-1 1.72V18h-2V9.72c-.6-.34-1-.98-1-1.72 0-1.1.9-2 2-2z"/>
+            </svg>
+        </div>
+        <div class="school-tag">Student & Faculty Portal</div>
+        <h2>Saint Jude College of Manila</h2>
+        <p>Choose how you want to sign in</p>
+
+        <button class="btn btn-primary" onclick="navigateTo('screen-student-login')">
+            Student Login
+        </button>
+        <button class="btn btn-soft" onclick="navigateTo('screen-teacher-login')">
+            Admin / Teacher Login
+        </button>
+
+        <button class="text-link" onclick="navigateTo('screen-register')">
+            Create a Student / Faculty account
+        </button>
+        <br>
+        <button class="text-link" style="color: var(--muted); font-size: 0.74rem; margin-top: 1.5rem;" onclick="resetDatabase()">
+            Reset demo data
+        </button>
+    </div>
+
+    <!-- SIGN UP (STUDENTS & TEACHERS ONLY) -->
+    <div id="screen-register" class="screen auth-view">
+        <button class="top-back" onclick="navigateTo('screen-portal')">← Back</button>
+        <div class="auth-title">
+            <h2>Create Account</h2>
+            <p style="font-size: 0.82rem; color: var(--muted);">Student & Faculty self-registration</p>
+        </div>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="field">
+                <label>Role</label>
+                <select id="reg-role" class="input" onchange="toggleRegFields()">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher / Faculty</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" class="input" placeholder="Full name" required>
+            </div>
+            <div class="row-2">
+                <div class="field">
+                    <label>ID or Email</label>
+                    <input type="text" id="reg-id" class="input" placeholder="e.g. 2026-009" required>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" class="input" placeholder="Password" required>
+                </div>
+            </div>
+            <div class="field">
+                <label id="reg-group-label">Course</label>
+                <select id="reg-group" class="input">
+                    <option value="BSIT">BS Information Technology (BSIT)</option>
+                    <option value="BSN">BS Nursing (BSN)</option>
+                    <option value="BSBA">BS Business Administration</option>
+                    <option value="BSHM">BS Hospitality Management</option>
+                </select>
+            </div>
+
+            <div class="face-trigger" onclick="startFaceCapture('register')">
+                <div style="font-size: 1.4rem;">📸</div>
+                <span id="reg-face-status">Enroll Face ID (Optional)</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Sign Up</button>
+        </form>
+    </div>
+
+    <!-- 3. STUDENT LOGIN -->
+    <div id="screen-student-login" class="screen auth-view">
+        <button class="top-back" onclick="navigateTo('screen-portal')">← Back</button>
+        <div class="auth-title">
+            <div class="emblem" style="width: 60px; height: 60px; border-radius: 18px;">
+                <svg viewBox="0 0 24 24" style="width: 34px; height: 34px;">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4c1.1 0 2 .9 2 2 0 .74-.4 1.38-1 1.72V18h-2V9.72c-.6-.34-1-.98-1-1.72 0-1.1.9-2 2-2z"/>
+                </svg>
+            </div>
+            <h2>Student Login</h2>
+        </div>
+
+        <div class="demo-pill">
+            <strong>Demo:</strong> ID <code>2025-101</code> · Pass <code>1234</code> (BSIT) or ID <code>2025-102</code> · Pass <code>1234</code> (BSN)
+        </div>
+
+        <form onsubmit="handleLogin(event, 'student')">
+            <div class="field">
+                <label>Email / Student ID</label>
+                <input type="text" id="stu-id" class="input" placeholder="2025-101" required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="stu-pass" class="input" placeholder="••••••••" required>
+            </div>
+            <div class="field">
+                <label>Course</label>
+                <select id="stu-course" class="input" required>
+                    <option value="">Select course</option>
+                    <option value="BSIT">BS Information Technology (BSIT)</option>
+                    <option value="BSN">BS Nursing (BSN)</option>
+                    <option value="BSBA">BS Business Administration</option>
+                    <option value="BSHM">BS Hospitality Management</option>
+                </select>
+            </div>
+
+            <div class="face-trigger" onclick="startFaceCapture('login-student')">
+                <div style="font-size: 1.4rem;">👤</div>
+                <span>Sign in with Face Recognition</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+    </div>
+
+    <!-- 4. ADMIN / TEACHER LOGIN -->
+    <div id="screen-teacher-login" class="screen auth-view">
+        <button class="top-back" onclick="navigateTo('screen-portal')">← Back</button>
+        <div class="auth-title">
+            <div class="emblem" style="width: 60px; height: 60px; border-radius: 18px;">
+                <svg viewBox="0 0 24 24" style="width: 34px; height: 34px;">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4c1.1 0 2 .9 2 2 0 .74-.4 1.38-1 1.72V18h-2V9.72c-.6-.34-1-.98-1-1.72 0-1.1.9-2 2-2z"/>
+                </svg>
+            </div>
+            <h2>Admin / Teacher Login</h2>
+        </div>
+
+        <div class="demo-pill">
+            <strong>Demo:</strong> Admin <code>admin-01</code> (<code>ADMIN</code>) or Teacher <code>prof-01</code> (<code>CITE</code>) · Pass <code>1234</code>
+        </div>
+
+        <form onsubmit="handleLogin(event, 'staff')">
+            <div class="field">
+                <label>Email / Employee ID</label>
+                <input type="text" id="emp-id" class="input" placeholder="admin-01 or prof-01" required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="emp-pass" class="input" placeholder="••••••••" required>
+            </div>
+            <div class="field">
+                <label>Department</label>
+                <select id="emp-dept" class="input" required>
+                    <option value="">Select department</option>
+                    <option value="ADMIN">Admin / Registrar</option>
+                    <option value="CITE">College of Information Technology (CITE)</option>
+                    <option value="CAHS">College of Allied Health Sciences (CAHS)</option>
+                    <option value="CMA">College of Management & Accountancy</option>
+                </select>
+            </div>
+
+            <div class="face-trigger" onclick="startFaceCapture('login-staff')">
+                <div style="font-size: 1.4rem;">👤</div>
+                <span>Sign in with Face Recognition</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+    </div>
+
+    <!-- 5. STUDENT DASHBOARD -->
+    <div id="screen-student-dash" class="screen">
+        <div class="app-bar">
+            <div class="bar-left">
+                <button class="menu-btn" onclick="toggleMenu('student-menu')">☰</button>
+                <div>
+                    <div class="bar-title">Saint Jude College</div>
+                    <div class="bar-sub">Student Portal</div>
+                </div>
+            </div>
+            <div class="avatar" id="stu-avatar">ST</div>
+        </div>
+
+        <div id="student-menu" class="taskbar-dropdown open">
+            <div class="nav-item active" onclick="loadStudentTab('attendance', this)">📋 Attendance</div>
+            <div class="nav-item" onclick="loadStudentTab('grade', this)">📊 Grades</div>
+            <div class="nav-item" onclick="loadStudentTab('schedule', this)">📅 Schedule</div>
+            <div class="nav-item" onclick="loadStudentTab('downpayment', this)">💳 Downpayment</div>
+            <div class="nav-item" onclick="loadStudentTab('info', this)">👤 Student Info</div>
+            <div class="nav-item" onclick="loadStudentTab('subject', this)">📚 Subjects</div>
+            <div class="nav-divider"></div>
+            <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
+            <div class="nav-item danger" onclick="logout()">Log Out</div>
+        </div>
+
+        <div class="scroll-area" id="student-content" onclick="closeMenus()"></div>
+    </div>
+
+    <!-- 6. TEACHER DASHBOARD -->
+    <div id="screen-teacher-dash" class="screen">
+        <div class="app-bar">
+            <div class="bar-left">
+                <button class="menu-btn" onclick="toggleMenu('teacher-menu')">☰</button>
+                <div>
+                    <div class="bar-title">Saint Jude College</div>
+                    <div class="bar-sub">Faculty Portal</div>
+                </div>
+            </div>
+            <div class="avatar" id="emp-avatar" style="background: var(--gold); color: var(--navy);">FC</div>
+        </div>
+
+        <div id="teacher-menu" class="taskbar-dropdown open">
+            <div class="nav-item active" onclick="loadTeacherTab('attendance', this)">📋 Attendance</div>
+            <div class="nav-item" onclick="loadTeacherTab('grades', this)">📝 Student Grades</div>
+            <div class="nav-item" onclick="loadTeacherTab('schedule', this)">📅 Schedule</div>
+            <div class="nav-item" onclick="loadTeacherTab('info', this)">👨‍🏫 Teacher Info</div>
+            <div class="nav-divider"></div>
+            <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
+            <div class="nav-item danger" onclick="logout()">Log Out</div>
+        </div>
+
+        <div class="scroll-area" id="teacher-content" onclick="closeMenus()"></div>
+    </div>
+
+    <!-- 7. ADMIN DASHBOARD -->
+    <div id="screen-admin-dash" class="screen">
+        <div class="app-bar admin-bar">
+            <div class="bar-left">
+                <button class="menu-btn" onclick="toggleMenu('admin-menu')">☰</button>
+                <div>
+                    <div class="bar-title">Admin Console</div>
+                    <div class="bar-sub">Saint Jude College</div>
+                </div>
+            </div>
+            <div class="avatar" id="admin-avatar">AD</div>
+        </div>
+
+        <div id="admin-menu" class="taskbar-dropdown open">
+            <div class="nav-item active" onclick="loadAdminTab('students', this)">🎓 Students</div>
+            <div class="nav-item" onclick="loadAdminTab('subjects', this)">📚 Subjects & Schedule</div>
+            <div class="nav-item" onclick="loadAdminTab('payments', this)">💳 Payments</div>
+            <div class="nav-item" onclick="loadAdminTab('teachers', this)">👨‍🏫 Teachers</div>
+            <div class="nav-item" onclick="loadAdminTab('admins', this)">🛡️ Admins</div>
+            <div class="nav-divider"></div>
+            <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
+            <div class="nav-item danger" onclick="logout()">Log Out</div>
+        </div>
+
+        <div class="scroll-area" id="admin-content" onclick="closeMenus()"></div>
+    </div>
+
+    <!-- FACE SCAN MODAL -->
+    <div id="face-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="font-size: 1.05rem; color: var(--navy);" id="modal-title">Face Recognition</h3>
+            <p style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Align your face inside the circle</p>
+            <div class="cam-circle">
+                <video id="webcam-video" autoplay playsinline muted></video>
+            </div>
+            <p id="scan-status" style="font-size: 0.82rem; font-weight: 600; color: var(--navy); min-height: 20px; margin-bottom: 0.9rem;">
+                Starting camera...
+            </p>
+            <div class="row-2">
+                <button class="btn-mini btn-mini-ok" style="padding: 0.65rem;" onclick="processFaceFrame()">Scan Face</button>
+                <button class="btn-mini btn-mini-ghost" style="padding: 0.65rem;" onclick="stopCameraModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const SHORT_DAYS = {
+        Monday: "Mon",
+        Tuesday: "Tue",
+        Wednesday: "Wed",
+        Thursday: "Thu",
+        Friday: "Fri",
+        Saturday: "Sat"
+    };
+
+    // Predefined Subject Catalog (dropdown choices instead of manual typing)
+    const SUBJECT_CATALOG = [
+        // BSIT
+        { code: "ITE 101", title: "Introduction to Computing", units: 3, course: "BSIT" },
+        { code: "ITE 102", title: "Computer Programming 1", units: 3, course: "BSIT" },
+        { code: "ITE 201", title: "Data Structures & Algorithms", units: 3, course: "BSIT" },
+        { code: "ITE 202", title: "Web Systems & Technologies", units: 3, course: "BSIT" },
+        { code: "ITE 205", title: "Object-Oriented Programming", units: 3, course: "BSIT" },
+        { code: "ITE 301", title: "Information Management & SQL", units: 3, course: "BSIT" },
+        // BSN
+        { code: "NUR 101", title: "Anatomy & Physiology", units: 4, course: "BSN" },
+        { code: "NUR 201", title: "Health Assessment", units: 3, course: "BSN" },
+        { code: "NUR 301", title: "Medical-Surgical Nursing", units: 5, course: "BSN" },
+        { code: "NUR 302", title: "Pharmacology", units: 3, course: "BSN" },
+        // BSBA
+        { code: "BUS 101", title: "Principles of Management", units: 3, course: "BSBA" },
+        { code: "BUS 201", title: "Financial Accounting", units: 3, course: "BSBA" },
+        { code: "BUS 204", title: "Marketing Management", units: 3, course: "BSBA" },
+        // BSHM
+        { code: "HM 101", title: "Macro Perspective of Tourism", units: 3, course: "BSHM" },
+        { code: "HM 202", title: "Kitchen Essentials & Food Prep", units: 3, course: "BSHM" },
+        // General Education (Available to all courses)
+        { code: "GEN 001", title: "Purposive Communication", units: 3, course: "ALL" },
+        { code: "GEN 005", title: "The Contemporary World", units: 3, course: "ALL" },
+        { code: "GEN 008", title: "Understanding the Self", units: 3, course: "ALL" },
+        { code: "PED 003", title: "Physical Education 3", units: 2, course: "ALL" }
+    ];
+
+    function buildSubjectOptions(courseFilter = "ALL", selectedCode = "") {
+        const list = courseFilter === "ALL"
+            ? SUBJECT_CATALOG
+            : SUBJECT_CATALOG.filter(s => s.course === courseFilter || s.course === "ALL");
+
+        return list.map(s => {
+            const sel = s.code === selectedCode ? "selected" : "";
+            return `<option value="${s.code}" ${sel}>${s.code} · ${s.title} (${s.units}u)</option>`;
+        }).join('');
+    }
+
+    function findCatalogSubject(code) {
+        return SUBJECT_CATALOG.find(s => s.code === code) || SUBJECT_CATALOG[0];
+    }
+
+    const DEFAULT_DB = {
+        admins: [
+            { id: "admin-01", password: "1234", name: "Registrar Admin", department: "ADMIN", role: "Administrator", faceDescriptor: null }
+        ],
+        students: [
+            {
+                id: "2025-101", password: "1234", name: "Ayrand Jiro Raras", course: "BSIT", year: "2nd Year", faceDescriptor: null,
+                downpayment: { total: 24500, paid: 10000, dueDate: "Dec 18, 2026" },
+                subjects: [
+                    { code: "ITE 201", title: "Data Structures & Algorithms", units: 3, days: ["Monday", "Wednesday"], time: "7:30 AM - 9:00 AM", room: "Lab 3", attendance: "Not Marked", checkedInTime: "", grade: "1.25" },
+                    { code: "GEN 005", title: "The Contemporary World", units: 3, days: ["Monday", "Wednesday"], time: "1:30 PM - 3:00 PM", room: "Rm 402", attendance: "Not Marked", checkedInTime: "", grade: "1.75" },
+                    { code: "ITE 202", title: "Web Systems & Technologies", units: 3, days: ["Tuesday", "Thursday"], time: "8:00 AM - 10:00 AM", room: "Lab 1", attendance: "Not Marked", checkedInTime: "", grade: "1.50" },
+                    { code: "PED 003", title: "Physical Education 3", units: 2, days: ["Friday"], time: "10:00 AM - 12:00 PM", room: "Gym", attendance: "Not Marked", checkedInTime: "", grade: "1.25" }
+                ]
+            },
+            {
+                id: "2025-102", password: "1234", name: "Maria Clara Santos", course: "BSN", year: "3rd Year", faceDescriptor: null,
+                downpayment: { total: 32000, paid: 15000, dueDate: "Dec 20, 2026" },
+                subjects: [
+                    { code: "NUR 301", title: "Medical-Surgical Nursing", units: 5, days: ["Monday", "Wednesday"], time: "7:30 AM - 11:30 AM", room: "Skills Lab B", attendance: "Not Marked", checkedInTime: "", grade: "1.25" },
+                    { code: "NUR 302", title: "Pharmacology", units: 3, days: ["Tuesday", "Thursday"], time: "1:30 PM - 3:00 PM", room: "Rm 205", attendance: "Not Marked", checkedInTime: "", grade: "1.50" }
+                ]
+            }
+        ],
+        teachers: [
+            {
+                id: "prof-01", password: "1234", name: "Prof. Roberto Reyes", department: "CITE", role: "Faculty", faceDescriptor: null, handledCourse: "BSIT",
+                schedule: [
+                    { days: ["Monday", "Wednesday"], time: "7:30 AM - 9:00 AM", subject: "ITE 201 · Data Structures & Algorithms", section: "BSIT 2-A" },
+                    { days: ["Monday", "Wednesday"], time: "1:30 PM - 3:00 PM", subject: "ITE 205 · Object-Oriented Programming", section: "BSIT 2-B" },
+                    { days: ["Tuesday", "Thursday"], time: "8:00 AM - 10:00 AM", subject: "ITE 202 · Web Systems & Technologies", section: "BSIT 2-A" }
+                ]
+            },
+            {
+                id: "prof-02", password: "1234", name: "Prof. Elena Mendoza", department: "CAHS", role: "Clinical Faculty", faceDescriptor: null, handledCourse: "BSN",
+                schedule: [
+                    { days: ["Monday", "Wednesday"], time: "7:30 AM - 11:30 AM", subject: "NUR 301 · Medical-Surgical Nursing", section: "BSN 3-A" },
+                    { days: ["Tuesday", "Thursday"], time: "1:30 PM - 3:00 PM", subject: "NUR 302 · Pharmacology", section: "BSN 3-A" }
+                ]
+            }
+        ]
+    };
+
+    let db = JSON.parse(localStorage.getItem('sjcm_portal_clean_v5')) || structuredClone(DEFAULT_DB);
+    if (!db.admins) db.admins = structuredClone(DEFAULT_DB.admins);
+
+    let currentUser = null;
+    let currentRole = null;
+    let tempRegisteredDescriptor = null;
+    let selectedStudentSchedDay = "All";
+    let selectedTeacherSchedDay = "All";
+
+    function saveDB() {
+        localStorage.setItem('sjcm_portal_clean_v5', JSON.stringify(db));
+    }
+
+    function resetDatabase() {
+        localStorage.removeItem('sjcm_portal_clean_v5');
+        db = structuredClone(DEFAULT_DB);
+        alert("Demo data reset.");
+    }
+
+    // =========================================================================
+    // DAY CHECKLIST & TIME HELPERS
+    // =========================================================================
+    function renderDayChecklist(prefix, selectedDays = []) {
+        return `<div class="day-checklist">` +
+            DAYS_OF_WEEK.map(day => {
+                const checked = selectedDays.includes(day) ? "checked" : "";
+                return `
+                    <label class="day-check-pill">
+                        <input type="checkbox" class="${prefix}-day" value="${day}" ${checked}>
+                        <span>${SHORT_DAYS[day]}</span>
+                    </label>`;
+            }).join('') +
+        `</div>`;
+    }
+
+    function getCheckedDays(prefix) {
+        const boxes = document.querySelectorAll(`.${prefix}-day:checked`);
+        const checked = Array.from(boxes).map(b => b.value);
+        return DAYS_OF_WEEK.filter(d => checked.includes(d));
+    }
+
+    function getStartMinutes(timeRange) {
+        if (!timeRange) return 9999;
+        const match = timeRange.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+        if (!match) return 9999;
+        let hours = parseInt(match[1], 10);
+        const mins = parseInt(match[2], 10);
+        const period = match[3].toUpperCase();
+        if (period === 'PM' && hours !== 12) hours += 12;
+        if (period === 'AM' && hours === 12) hours = 0;
+        return hours * 60 + mins;
+    }
+
+    // Face API
+    let modelsLoaded = false;
+    let activeStream = null;
+    let faceMode = null;
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+
+    async function loadFaceModels() {
+        try {
+            if (typeof faceapi !== 'undefined') {
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+                ]);
+                modelsLoaded = true;
+            }
+        } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        await loadFaceModels();
+        setTimeout(() => navigateTo('screen-portal'), 1300);
+    });
+
+    async function startFaceCapture(mode) {
+        faceMode = mode;
+        const modal = document.getElementById('face-modal');
+        const status = document.getElementById('scan-status');
+        const video = document.getElementById('webcam-video');
+        document.getElementById('modal-title').textContent =
+            (mode === 'register' || mode === 'update') ? "Enroll Face ID" : "Face Login";
+
+        modal.classList.add('open');
+        status.style.color = "var(--navy)";
+        status.textContent = "Opening camera...";
+
+        try {
+            activeStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "user", width: 320, height: 320 },
+                audio: false
+            });
+            video.srcObject = activeStream;
+            status.textContent = "Tap Scan Face when ready";
+        } catch (err) {
+            status.style.color = "var(--bad-text)";
+            status.textContent = "Camera unavailable on this connection.";
+        }
+    }
+
+    function stopCameraModal() {
+        if (activeStream) {
+            activeStream.getTracks().forEach(t => t.stop());
+            activeStream = null;
+        }
+        document.getElementById('face-modal').classList.remove('open');
+    }
+
+    async function processFaceFrame() {
+        const video = document.getElementById('webcam-video');
+        const status = document.getElementById('scan-status');
+        if (!activeStream) return alert("Camera is off.");
+
+        status.style.color = "var(--navy)";
+        status.textContent = "Scanning...";
+
+        let descriptorArray = null;
+        if (modelsLoaded) {
+            const det = await faceapi
+                .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                .withFaceLandmarks()
+                .withFaceDescriptor();
+            if (!det) {
+                status.style.color = "var(--bad-text)";
+                status.textContent = "No face detected. Try again.";
+                return;
+            }
+            descriptorArray = Array.from(det.descriptor);
+        } else {
+            descriptorArray = Array.from({ length: 128 }, (_, i) => Math.sin(i + 1) * 0.1);
+        }
+
+        if (faceMode === 'register') {
+            tempRegisteredDescriptor = descriptorArray;
+            document.getElementById('reg-face-status').textContent = "✓ Face ID Captured";
+            document.getElementById('reg-face-status').style.color = "var(--ok-text)";
+            stopCameraModal();
+        } else if (faceMode === 'update') {
+            currentUser.faceDescriptor = descriptorArray;
+            saveDB();
+            alert("Face ID updated.");
+            stopCameraModal();
+        } else {
+            const candidates = faceMode === 'login-student'
+                ? db.students.map(u => ({ user: u, role: 'student' }))
+                : [
+                    ...db.admins.map(u => ({ user: u, role: 'admin' })),
+                    ...db.teachers.map(u => ({ user: u, role: 'teacher' }))
+                  ];
+
+            const enrolled = candidates.filter(c => c.user.faceDescriptor && c.user.faceDescriptor.length === 128);
+            if (!enrolled.length) {
+                status.style.color = "var(--warn-text)";
+                status.textContent = "No enrolled Face ID yet.";
+                return;
+            }
+
+            let match = null;
+            let bestDist = 0.55;
+            for (const c of enrolled) {
+                const d = euclideanDistance(descriptorArray, c.user.faceDescriptor);
+                if (d < bestDist) { bestDist = d; match = c; }
+            }
+
+            if (match) {
+                status.style.color = "var(--ok-text)";
+                status.textContent = `Welcome, ${match.user.name}`;
+                setTimeout(() => { stopCameraModal(); loginUser(match.user, match.role); }, 700);
+            } else {
+                status.style.color = "var(--bad-text)";
+                status.textContent = "Face not recognized.";
+            }
+        }
+    }
+
+    function euclideanDistance(a, b) {
+        let sum = 0;
+        for (let i = 0; i < a.length; i++) sum += (a[i] - b[i]) ** 2;
+        return Math.sqrt(sum);
+    }
+
+    function enrollFaceForLoggedInUser() {
+        closeMenus();
+        startFaceCapture('update');
+    }
+
+    // Navigation & Auth
+    function navigateTo(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function toggleRegFields() {
+        const role = document.getElementById('reg-role').value;
+        const label = document.getElementById('reg-group-label');
+        const select = document.getElementById('reg-group');
+        if (role === 'student') {
+            label.textContent = "Course";
+            select.innerHTML = `<option value="BSIT">BS Information Technology (BSIT)</option><option value="BSN">BS Nursing (BSN)</option><option value="BSBA">BS Business Administration</option><option value="BSHM">BS Hospitality Management</option>`;
+        } else {
+            label.textContent = "Department";
+            select.innerHTML = `<option value="CITE">College of Information Technology (CITE)</option><option value="CAHS">College of Allied Health Sciences (CAHS)</option><option value="CMA">College of Management & Accountancy</option>`;
+        }
+    }
+
+    function handleRegister(e) {
+        e.preventDefault();
+        const role = document.getElementById('reg-role').value;
+        const name = document.getElementById('reg-name').value.trim();
+        const id = document.getElementById('reg-id').value.trim();
+        const password = document.getElementById('reg-pass').value;
+        const group = document.getElementById('reg-group').value;
+
+        if (role === 'student') {
+            if (db.students.some(s => s.id === id)) return alert("ID already in use.");
+            const defaultSub = group === 'BSN' ? findCatalogSubject('NUR 101')
+                             : group === 'BSBA' ? findCatalogSubject('BUS 101')
+                             : group === 'BSHM' ? findCatalogSubject('HM 101')
+                             : findCatalogSubject('ITE 101');
+            db.students.push({
+                id, password, name, course: group, year: "1st Year", faceDescriptor: tempRegisteredDescriptor,
+                downpayment: { total: 24000, paid: 5000, dueDate: "Jan 15, 2027" },
+                subjects: [{ code: defaultSub.code, title: defaultSub.title, units: defaultSub.units, days: ["Monday", "Wednesday"], time: "7:30 AM - 9:00 AM", room: "Rm 101", attendance: "Not Marked", checkedInTime: "", grade: "1.50" }]
+            });
+            saveDB(); tempRegisteredDescriptor = null;
+            alert("Student account created."); navigateTo('screen-student-login');
+        } else if (role === 'teacher') {
+            if (db.teachers.some(t => t.id === id)) return alert("ID already in use.");
+            const handledCourse = group === 'CAHS' ? 'BSN' : group === 'CMA' ? 'BSBA' : 'BSIT';
+            const defaultSub = handledCourse === 'BSN' ? findCatalogSubject('NUR 101')
+                             : handledCourse === 'BSBA' ? findCatalogSubject('BUS 101')
+                             : findCatalogSubject('ITE 101');
+            db.teachers.push({
+                id, password, name, department: group, role: "Faculty", faceDescriptor: tempRegisteredDescriptor,
+                handledCourse,
+                schedule: [{ days: ["Monday", "Wednesday"], time: "7:30 AM - 9:00 AM", subject: `${defaultSub.code} · ${defaultSub.title}`, section: "Block A" }]
+            });
+            saveDB(); tempRegisteredDescriptor = null;
+            alert("Faculty account created."); navigateTo('screen-teacher-login');
+        } else {
+            alert("Admin accounts can only be created by an existing Administrator.");
+        }
+    }
+
+    function handleLogin(e, role) {
+        e.preventDefault();
+        if (role === 'student') {
+            const id = document.getElementById('stu-id').value.trim();
+            const pass = document.getElementById('stu-pass').value;
+            const course = document.getElementById('stu-course').value;
+            const user = db.students.find(s => s.id.toLowerCase() === id.toLowerCase() && s.password === pass);
+            if (!user) return alert("Invalid credentials.");
+            if (course && user.course !== course) return alert(`Select ${user.course} as course.`);
+            loginUser(user, 'student');
+        } else {
+            const id = document.getElementById('emp-id').value.trim();
+            const pass = document.getElementById('emp-pass').value;
+            const dept = document.getElementById('emp-dept').value;
+            if (dept === 'ADMIN') {
+                const admin = db.admins.find(a => a.id.toLowerCase() === id.toLowerCase() && a.password === pass);
+                if (!admin) return alert("Invalid admin credentials.");
+                loginUser(admin, 'admin');
+            } else {
+                const teacher = db.teachers.find(t => t.id.toLowerCase() === id.toLowerCase() && t.password === pass);
+                if (!teacher) return alert("Invalid teacher credentials.");
+                if (dept && teacher.department !== dept) return alert(`Select ${teacher.department} as department.`);
+                loginUser(teacher, 'teacher');
+            }
+        }
+    }
+
+    function loginUser(user, role) {
+        currentUser = user;
+        currentRole = role;
+        const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+        if (role === 'student') {
+            document.getElementById('stu-avatar').textContent = initials;
+            navigateTo('screen-student-dash');
+            document.getElementById('student-menu').classList.add('open');
+            loadStudentTab('attendance');
+        } else if (role === 'teacher') {
+            document.getElementById('emp-avatar').textContent = initials;
+            navigateTo('screen-teacher-dash');
+            document.getElementById('teacher-menu').classList.add('open');
+            loadTeacherTab('attendance');
+        } else {
+            document.getElementById('admin-avatar').textContent = initials;
+            navigateTo('screen-admin-dash');
+            document.getElementById('admin-menu').classList.add('open');
+            loadAdminTab('students');
+        }
+    }
+
+    function toggleMenu(id) { document.getElementById(id).classList.toggle('open'); }
+    function closeMenus() { document.querySelectorAll('.taskbar-dropdown').forEach(m => m.classList.remove('open')); }
+    function logout() { currentUser = null; currentRole = null; closeMenus(); navigateTo('screen-portal'); }
+
+    // =========================================================================
+    // SCHEDULE RENDERER HELPER (DAY DROPDOWN + CHRONOLOGICAL SORT)
+    // =========================================================================
+    function renderOrganizedSchedule(items, selectedDay, onChangeFnName, isTeacher) {
+        const dayOptions = [`<option value="All" ${selectedDay === 'All' ? 'selected' : ''}>All Days</option>`]
+            .concat(DAYS_OF_WEEK.map(d => `<option value="${d}" ${selectedDay === d ? 'selected' : ''}>${d}</option>`))
+            .join('');
+
+        const daysToShow = selectedDay === "All" ? DAYS_OF_WEEK : [selectedDay];
+        let bodyHtml = "";
+
+        daysToShow.forEach(day => {
+            const dayMatches = items
+                .filter(it => (it.days || []).includes(day))
+                .sort((a, b) => getStartMinutes(a.time) - getStartMinutes(b.time));
+
+            if (dayMatches.length > 0) {
+                if (selectedDay === "All") {
+                    bodyHtml += `<div class="day-header-tag">${day}</div>`;
+                }
+                dayMatches.forEach((item, idx) => {
+                    const subjLabel = isTeacher ? item.subject : `${item.code} · ${item.title}`;
+                    const extraInfo = isTeacher ? `Section: ${item.section}` : `Room: ${item.room}`;
+                    bodyHtml += `
+                        <div class="sched-row">
+                            <div class="sched-line">
+                                <span class="sched-day">${day}</span> — ${subjLabel} — <span class="sched-time">${item.time}</span>
+                            </div>
+                            <div class="sched-sub">
+                                <span>Subject #${idx + 1}</span>
+                                <span>${extraInfo}</span>
+                            </div>
+                        </div>`;
+                });
+            } else if (selectedDay !== "All") {
+                bodyHtml += `<p class="meta-sub" style="padding: 0.75rem 0; text-align:center;">No classes scheduled on ${day}.</p>`;
+            }
+        });
+
+        return `
+            <div class="section-card">
+                <div class="card-head">
+                    <h4>Class Schedule</h4>
+                    <select class="day-select" onchange="${onChangeFnName}(this.value)">
+                        ${dayOptions}
+                    </select>
+                </div>
+                ${bodyHtml || '<p class="meta-sub">No classes scheduled.</p>'}
+            </div>`;
+    }
+
+    function changeStudentSchedDay(day) {
+        selectedStudentSchedDay = day;
+        loadStudentTab('schedule');
+    }
+
+    function changeTeacherSchedDay(day) {
+        selectedTeacherSchedDay = day;
+        loadTeacherTab('schedule');
+    }
+
+    // =========================================================================
+    // STUDENT VIEWS
+    // =========================================================================
+    function studentMarkPresent(subIdx) {
+        const sub = currentUser.subjects[subIdx];
+        if (!sub) return;
+        sub.attendance = "Present";
+        sub.checkedInTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveDB();
+        loadStudentTab('attendance');
+    }
+
+    function loadStudentTab(tab, el) {
+        if (el) {
+            document.querySelectorAll('#student-menu .nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            closeMenus();
+        }
+
+        const c = document.getElementById('student-content');
+        const hero = `
+            <div class="hero-card">
+                <div>
+                    <h3>${currentUser.name}</h3>
+                    <p>${currentUser.id} · ${currentUser.course} · ${currentUser.year}</p>
+                </div>
+                <span class="chip chip-info">${currentUser.course}</span>
+            </div>`;
+
+        if (tab === 'attendance') {
+            const rows = currentUser.subjects.map((sub, idx) => {
+                let right = `<button class="btn-present" onclick="studentMarkPresent(${idx})">Mark Present</button>`;
+                if (sub.attendance === 'Present') {
+                    right = `<span class="chip chip-ok">Present${sub.checkedInTime ? ` · ${sub.checkedInTime}` : ''}</span>`;
+                } else if (sub.attendance === 'Late') {
+                    right = `<span class="chip chip-warn">Late</span>`;
+                } else if (sub.attendance === 'Absent') {
+                    right = `<span class="chip chip-bad">Absent</span>`;
+                }
+                const dayStr = (sub.days || []).map(d => SHORT_DAYS[d] || d).join('/');
+                return `<div class="list-item">
+                    <div>
+                        <div class="meta-title">${sub.code} · ${sub.title}</div>
+                        <div class="meta-sub">${dayStr} · ${sub.time}</div>
+                    </div>
+                    ${right}
+                </div>`;
+            }).join('');
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Attendance</h4></div>${rows}</div>`;
+        } else if (tab === 'grade') {
+            const rows = currentUser.subjects.map(sub => `
+                <div class="list-item">
+                    <div><div class="meta-title">${sub.code}</div><div class="meta-sub">${sub.title}</div></div>
+                    <strong style="color: var(--navy);">${sub.grade}</strong>
+                </div>`).join('');
+            const gwa = currentUser.subjects.length
+                ? (currentUser.subjects.reduce((a, b) => a + parseFloat(b.grade || 0), 0) / currentUser.subjects.length).toFixed(2)
+                : "—";
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Grades</h4><span class="chip chip-info">GWA ${gwa}</span></div>${rows}</div>`;
+        } else if (tab === 'schedule') {
+            c.innerHTML = `${hero}${renderOrganizedSchedule(currentUser.subjects, selectedStudentSchedDay, 'changeStudentSchedDay', false)}`;
+        } else if (tab === 'downpayment') {
+            const dp = currentUser.downpayment;
+            const bal = dp.total - dp.paid;
+            c.innerHTML = `${hero}
+                <div class="section-card">
+                    <div class="card-head"><h4>Tuition & Downpayment</h4><span class="chip chip-ok">Active</span></div>
+                    <div class="list-item"><span class="meta-sub">Total Assessment</span><strong>₱${Number(dp.total).toLocaleString()}</strong></div>
+                    <div class="list-item"><span class="meta-sub">Paid</span><span class="chip chip-ok">₱${Number(dp.paid).toLocaleString()}</span></div>
+                    <div class="list-item"><span class="meta-sub">Balance</span><strong>₱${bal.toLocaleString()}</strong></div>
+                    <div class="list-item"><span class="meta-sub">Due Date</span><span>${dp.dueDate}</span></div>
+                </div>`;
+        } else if (tab === 'info') {
+            c.innerHTML = `${hero}
+                <div class="section-card">
+                    <div class="card-head"><h4>Student Information</h4></div>
+                    <div class="list-item"><span class="meta-sub">Name</span><strong>${currentUser.name}</strong></div>
+                    <div class="list-item"><span class="meta-sub">Student ID</span><span>${currentUser.id}</span></div>
+                    <div class="list-item"><span class="meta-sub">Program</span><span>${currentUser.course} (${currentUser.year})</span></div>
+                    <div class="list-item"><span class="meta-sub">Face ID</span><span class="chip ${currentUser.faceDescriptor ? 'chip-ok' : 'chip-neutral'}">${currentUser.faceDescriptor ? 'Enrolled' : 'Not set'}</span></div>
+                </div>`;
+        } else if (tab === 'subject') {
+            const rows = currentUser.subjects.map(sub => `
+                <div class="list-item">
+                    <div><div class="meta-title">${sub.code}</div><div class="meta-sub">${sub.title}</div></div>
+                    <span class="chip chip-neutral">${sub.units} units</span>
+                </div>`).join('');
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Enrolled Subjects</h4></div>${rows}</div>`;
+        }
+    }
+
+    // =========================================================================
+    // TEACHER VIEWS
+    // =========================================================================
+    function loadTeacherTab(tab, el) {
+        if (el) {
+            document.querySelectorAll('#teacher-menu .nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            closeMenus();
+        }
+        db = JSON.parse(localStorage.getItem('sjcm_portal_clean_v5')) || db;
+
+        const c = document.getElementById('teacher-content');
+        const hero = `
+            <div class="hero-card">
+                <div>
+                    <h3>${currentUser.name}</h3>
+                    <p>${currentUser.department} · ${currentUser.handledCourse}</p>
+                </div>
+                <span class="chip chip-info">${currentUser.department}</span>
+            </div>`;
+
+        const students = db.students.filter(s => s.course === currentUser.handledCourse);
+
+        if (tab === 'attendance') {
+            let rows = "";
+            students.forEach(stu => {
+                stu.subjects.forEach((sub, sIdx) => {
+                    let chip = `<span class="chip chip-neutral">Pending</span>`;
+                    if (sub.attendance === 'Present') chip = `<span class="chip chip-ok">Present${sub.checkedInTime ? ` · ${sub.checkedInTime}` : ''}</span>`;
+                    else if (sub.attendance === 'Late') chip = `<span class="chip chip-warn">Late</span>`;
+                    else if (sub.attendance === 'Absent') chip = `<span class="chip chip-bad">Absent</span>`;
+
+                    rows += `<div class="list-item" style="flex-direction:column; align-items:stretch;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div class="meta-title">${stu.name} <span style="font-weight:400;color:var(--muted);">(${stu.id})</span></div>
+                                <div class="meta-sub">${sub.code} · ${sub.title}</div>
+                            </div>
+                            ${chip}
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.45rem;">
+                            <span class="meta-sub">Adjust status:</span>
+                            <select class="input" style="width:125px; padding:0.3rem 0.5rem; font-size:0.78rem;"
+                                onchange="updateStudentAttendance('${stu.id}', ${sIdx}, this.value)">
+                                <option value="Not Marked" ${sub.attendance === 'Not Marked' ? 'selected' : ''}>Not Marked</option>
+                                <option value="Present" ${sub.attendance === 'Present' ? 'selected' : ''}>Present</option>
+                                <option value="Late" ${sub.attendance === 'Late' ? 'selected' : ''}>Late</option>
+                                <option value="Absent" ${sub.attendance === 'Absent' ? 'selected' : ''}>Absent</option>
+                            </select>
+                        </div>
+                    </div>`;
+                });
+            });
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Attendance (${currentUser.handledCourse})</h4><button class="btn-mini btn-mini-ghost" onclick="loadTeacherTab('attendance')">Refresh</button></div>${rows || '<p class="meta-sub">No students in this course.</p>'}</div>`;
+        } else if (tab === 'grades') {
+            const rows = students.map(stu => {
+                const sub = stu.subjects[0];
+                if (!sub) return "";
+                return `<div class="list-item">
+                    <div><div class="meta-title">${stu.name}</div><div class="meta-sub">${sub.code}</div></div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="text" class="grade-box" id="grade-${stu.id}" value="${sub.grade}">
+                        <button class="btn-mini btn-mini-ok" onclick="updateStudentGrade('${stu.id}')">Save</button>
+                    </div>
+                </div>`;
+            }).join('');
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Student Grades</h4></div>${rows}</div>`;
+        } else if (tab === 'schedule') {
+            c.innerHTML = `${hero}${renderOrganizedSchedule(currentUser.schedule, selectedTeacherSchedDay, 'changeTeacherSchedDay', true)}`;
+        } else if (tab === 'info') {
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Faculty Info</h4></div>
+                <div class="list-item"><span class="meta-sub">Name</span><strong>${currentUser.name}</strong></div>
+                <div class="list-item"><span class="meta-sub">ID</span><span>${currentUser.id}</span></div>
+                <div class="list-item"><span class="meta-sub">Department</span><span>${currentUser.department}</span></div>
+            </div>`;
+        }
+    }
+
+    function updateStudentAttendance(studentId, subIdx, val) {
+        const stu = db.students.find(s => s.id === studentId);
+        if (stu && stu.subjects[subIdx]) {
+            stu.subjects[subIdx].attendance = val;
+            if (val !== 'Present') stu.subjects[subIdx].checkedInTime = "";
+            saveDB();
+            loadTeacherTab('attendance');
+        }
+    }
+
+    function updateStudentGrade(studentId) {
+        const stu = db.students.find(s => s.id === studentId);
+        const val = document.getElementById(`grade-${studentId}`).value.trim();
+        if (stu && stu.subjects[0] && val) {
+            stu.subjects[0].grade = val;
+            saveDB();
+            alert(`Saved grade for ${stu.name}.`);
+        }
+    }
+
+    // =========================================================================
+    // ADMIN VIEWS (WITH SUBJECT DROPDOWN SELECTORS)
+    // =========================================================================
+    let selectedAdminStudentIdx = 0;
+
+    function updateNewStudentSubjectList() {
+        const course = document.getElementById('new-stu-course').value;
+        const subSelect = document.getElementById('new-stu-sub-select');
+        if (subSelect) {
+            subSelect.innerHTML = buildSubjectOptions(course);
+        }
+    }
+
+    function loadAdminTab(tab, el) {
+        if (el) {
+            document.querySelectorAll('#admin-menu .nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            closeMenus();
+        }
+        const c = document.getElementById('admin-content');
+        const hero = `
+            <div class="hero-card">
+                <div>
+                    <h3>${currentUser.name}</h3>
+                    <p>Manage students, schedules, subjects & accounts</p>
+                </div>
+                <span class="chip chip-warn">ADMIN</span>
+            </div>`;
+
+        if (tab === 'students') {
+            const list = db.students.map((stu, idx) => `
+                <div class="soft-panel">
+                    <div class="meta-sub" style="margin-bottom:6px; font-weight:700; color:var(--navy);">ID: ${stu.id}</div>
+                    <div class="field"><label>Name</label><input type="text" id="adm-stu-name-${idx}" class="input" value="${stu.name}"></div>
+                    <div class="row-2">
+                        <div class="field"><label>Course</label>
+                            <select id="adm-stu-course-${idx}" class="input">
+                                <option value="BSIT" ${stu.course === 'BSIT' ? 'selected' : ''}>BSIT</option>
+                                <option value="BSN" ${stu.course === 'BSN' ? 'selected' : ''}>BSN</option>
+                                <option value="BSBA" ${stu.course === 'BSBA' ? 'selected' : ''}>BSBA</option>
+                                <option value="BSHM" ${stu.course === 'BSHM' ? 'selected' : ''}>BSHM</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Year</label><input type="text" id="adm-stu-year-${idx}" class="input" value="${stu.year}"></div>
+                    </div>
+                    <div class="row-2">
+                        <button class="btn-mini btn-mini-ok" onclick="adminSaveStudent(${idx})">Save</button>
+                        <button class="btn-mini btn-mini-danger" onclick="adminDeleteStudent(${idx})">Remove</button>
+                    </div>
+                </div>`).join('');
+
+            c.innerHTML = `${hero}
+                <div class="section-card"><div class="card-head"><h4>Students</h4></div>${list}</div>
+                <div class="section-card">
+                    <div class="card-head"><h4>Add Student</h4></div>
+                    <div class="row-2">
+                        <div class="field"><label>ID</label><input type="text" id="new-stu-id" class="input" placeholder="2026-201"></div>
+                        <div class="field"><label>Password</label><input type="text" id="new-stu-pass" class="input" value="1234"></div>
+                    </div>
+                    <div class="field"><label>Full Name</label><input type="text" id="new-stu-name" class="input" placeholder="Student name"></div>
+                    <div class="row-2">
+                        <div class="field"><label>Course</label>
+                            <select id="new-stu-course" class="input" onchange="updateNewStudentSubjectList()">
+                                <option value="BSIT">BSIT</option>
+                                <option value="BSN">BSN</option>
+                                <option value="BSBA">BSBA</option>
+                                <option value="BSHM">BSHM</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Year</label><input type="text" id="new-stu-year" class="input" value="1st Year"></div>
+                    </div>
+
+                    <div class="sub-divider">Initial Subject & Schedule</div>
+                    <div class="field">
+                        <label>Choose Subject</label>
+                        <select id="new-stu-sub-select" class="input">
+                            ${buildSubjectOptions('BSIT')}
+                        </select>
+                    </div>
+                    <div class="row-2">
+                        <div class="field"><label>Room</label><input type="text" id="new-stu-sub-room" class="input" placeholder="Lab 2"></div>
+                        <div class="field"><label>Class Time</label><input type="text" id="new-stu-sub-time" class="input" value="7:30 AM - 9:00 AM"></div>
+                    </div>
+                    <div class="field">
+                        <label>Days of the Week</label>
+                        ${renderDayChecklist('new-stu', ['Monday', 'Wednesday'])}
+                    </div>
+
+                    <button class="btn btn-primary" style="padding:0.75rem;" onclick="adminAddStudent()">Add Student</button>
+                </div>`;
+        } else if (tab === 'subjects') {
+            if (selectedAdminStudentIdx >= db.students.length) selectedAdminStudentIdx = 0;
+            const stu = db.students[selectedAdminStudentIdx];
+            const opts = db.students.map((s, i) => `<option value="${i}" ${i === selectedAdminStudentIdx ? 'selected' : ''}>${s.name} (${s.course})</option>`).join('');
+            const courseCode = stu ? stu.course : "ALL";
+
+            const subs = stu ? stu.subjects.map((sub, sIdx) => `
+                <div class="soft-panel">
+                    <div class="field">
+                        <label>Subject</label>
+                        <select id="sub-select-${sIdx}" class="input">
+                            ${buildSubjectOptions(courseCode, sub.code)}
+                        </select>
+                    </div>
+                    <div class="row-2">
+                        <div class="field"><label>Room</label><input type="text" id="sub-room-${sIdx}" class="input" value="${sub.room}"></div>
+                        <div class="field"><label>Time</label><input type="text" id="sub-time-${sIdx}" class="input" value="${sub.time}" placeholder="7:30 AM - 9:00 AM"></div>
+                    </div>
+                    <div class="field">
+                        <label>Days of the Week</label>
+                        ${renderDayChecklist(`edit-sub-${sIdx}`, sub.days || [])}
+                    </div>
+                    <div class="row-2">
+                        <button class="btn-mini btn-mini-ok" onclick="adminSaveSubject(${selectedAdminStudentIdx}, ${sIdx})">Save</button>
+                        <button class="btn-mini btn-mini-danger" onclick="adminDeleteSubject(${selectedAdminStudentIdx}, ${sIdx})">Remove</button>
+                    </div>
+                </div>`).join('') : '';
+
+            c.innerHTML = `${hero}
+                <div class="section-card">
+                    <div class="card-head"><h4>Subjects & Schedule</h4></div>
+                    <div class="field"><label>Student</label><select class="input" onchange="selectedAdminStudentIdx = Number(this.value); loadAdminTab('subjects');">${opts}</select></div>
+                    ${subs}
+                </div>
+                <div class="section-card">
+                    <div class="card-head"><h4>Add Subject</h4></div>
+                    <div class="field">
+                        <label>Choose Subject (${courseCode})</label>
+                        <select id="add-sub-select" class="input">
+                            ${buildSubjectOptions(courseCode)}
+                        </select>
+                    </div>
+                    <div class="row-2">
+                        <div class="field"><label>Room</label><input type="text" id="add-sub-room" class="input" placeholder="Lab 2"></div>
+                        <div class="field"><label>Time</label><input type="text" id="add-sub-time" class="input" placeholder="1:30 PM - 3:00 PM"></div>
+                    </div>
+                    <div class="field">
+                        <label>Days of the Week</label>
+                        ${renderDayChecklist('add-sub', ['Monday', 'Wednesday'])}
+                    </div>
+                    <button class="btn btn-primary" style="padding:0.75rem;" onclick="adminAddSubject(${selectedAdminStudentIdx})">Add Subject</button>
+                </div>`;
+        } else if (tab === 'payments') {
+            const list = db.students.map((stu, idx) => `
+                <div class="soft-panel">
+                    <div class="meta-title" style="margin-bottom:6px;">${stu.name} (${stu.id})</div>
+                    <div class="row-2">
+                        <div class="field"><label>Total (₱)</label><input type="number" id="pay-total-${idx}" class="input" value="${stu.downpayment.total}"></div>
+                        <div class="field"><label>Paid (₱)</label><input type="number" id="pay-paid-${idx}" class="input" value="${stu.downpayment.paid}"></div>
+                    </div>
+                    <div class="field"><label>Due Date</label><input type="text" id="pay-due-${idx}" class="input" value="${stu.downpayment.dueDate}"></div>
+                    <button class="btn-mini btn-mini-ok" style="width:100%; padding:0.55rem;" onclick="adminSavePayment(${idx})">Save Payment</button>
+                </div>`).join('');
+            c.innerHTML = `${hero}<div class="section-card"><div class="card-head"><h4>Payments</h4></div>${list}</div>`;
+        } else if (tab === 'teachers') {
+            const list = db.teachers.map((t, idx) => {
+                const currentCode = t.schedule[0] ? t.schedule[0].subject.split('·')[0].trim() : "";
+                return `
+                <div class="soft-panel">
+                    <div class="meta-sub" style="margin-bottom:6px; font-weight:700; color:var(--navy);">ID: ${t.id}</div>
+                    <div class="field"><label>Name</label><input type="text" id="adm-tch-name-${idx}" class="input" value="${t.name}"></div>
+                    <div class="row-2">
+                        <div class="field"><label>Department</label><input type="text" id="adm-tch-dept-${idx}" class="input" value="${t.department}"></div>
+                        <div class="field"><label>Course</label><input type="text" id="adm-tch-course-${idx}" class="input" value="${t.handledCourse}"></div>
+                    </div>
+                    <div class="field">
+                        <label>Primary Subject</label>
+                        <select id="adm-tch-sched-${idx}" class="input">
+                            ${buildSubjectOptions(t.handledCourse, currentCode)}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Class Days</label>
+                        ${renderDayChecklist(`adm-tch-${idx}`, t.schedule[0] ? t.schedule[0].days : [])}
+                    </div>
+                    <div class="field"><label>Time</label><input type="text" id="adm-tch-time-${idx}" class="input" value="${t.schedule[0] ? t.schedule[0].time : '7:30 AM - 9:00 AM'}"></div>
+                    <div class="row-2">
+                        <button class="btn-mini btn-mini-ok" onclick="adminSaveTeacher(${idx})">Save</button>
+                        <button class="btn-mini btn-mini-danger" onclick="adminDeleteTeacher(${idx})">Remove</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            c.innerHTML = `${hero}
+                <div class="section-card"><div class="card-head"><h4>Teachers</h4></div>${list}</div>
+                <div class="section-card">
+                    <div class="card-head"><h4>Add Teacher</h4></div>
+                    <div class="row-2">
+                        <div class="field"><label>ID</label><input type="text" id="new-tch-id" class="input" placeholder="prof-03"></div>
+                        <div class="field"><label>Password</label><input type="text" id="new-tch-pass" class="input" value="1234"></div>
+                    </div>
+                    <div class="field"><label>Name</label><input type="text" id="new-tch-name" class="input" placeholder="Teacher name"></div>
+                    <div class="row-2">
+                        <div class="field"><label>Department</label><input type="text" id="new-tch-dept" class="input" value="CITE"></div>
+                        <div class="field"><label>Course</label><input type="text" id="new-tch-course" class="input" value="BSIT"></div>
+                    </div>
+                    <div class="field">
+                        <label>Assigned Subject</label>
+                        <select id="new-tch-sub-select" class="input">
+                            ${buildSubjectOptions('ALL')}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" style="padding:0.75rem;" onclick="adminAddTeacher()">Add Teacher</button>
+                </div>`;
+        } else if (tab === 'admins') {
+            const list = db.admins.map((adm, idx) => {
+                const isSelf = adm.id === currentUser.id;
+                return `
+                    <div class="list-item">
+                        <div>
+                            <div class="meta-title">${adm.name} ${isSelf ? '<span class="chip chip-info" style="margin-left:4px;">You</span>' : ''}</div>
+                            <div class="meta-sub">ID: ${adm.id} · ${adm.role}</div>
+                        </div>
+                        ${isSelf
+                            ? `<span class="chip chip-ok">Active</span>`
+                            : `<button class="btn-mini btn-mini-danger" onclick="adminDeleteAdmin(${idx})">Remove</button>`}
+                    </div>`;
+            }).join('');
+
+            c.innerHTML = `${hero}
+                <div class="section-card">
+                    <div class="card-head"><h4>Authorized Administrators</h4></div>
+                    ${list}
+                </div>
+                <div class="section-card">
+                    <div class="card-head"><h4>Create Admin Account</h4></div>
+                    <p class="meta-sub" style="margin-bottom:0.75rem;">Only existing administrators can grant admin access.</p>
+                    <div class="row-2">
+                        <div class="field"><label>Admin ID</label><input type="text" id="new-adm-id" class="input" placeholder="admin-02"></div>
+                        <div class="field"><label>Password</label><input type="text" id="new-adm-pass" class="input" placeholder="Password"></div>
+                    </div>
+                    <div class="field"><label>Full Name</label><input type="text" id="new-adm-name" class="input" placeholder="Administrator name"></div>
+                    <button class="btn btn-primary" style="padding:0.75rem;" onclick="adminAddAdmin()">Create Admin</button>
+                </div>`;
+        }
+    }
+
+    function adminSaveStudent(i) {
+        db.students[i].name = document.getElementById(`adm-stu-name-${i}`).value.trim();
+        db.students[i].course = document.getElementById(`adm-stu-course-${i}`).value;
+        db.students[i].year = document.getElementById(`adm-stu-year-${i}`).value.trim();
+        saveDB(); alert("Saved.");
+    }
+    function adminDeleteStudent(i) {
+        if (confirm("Remove student?")) { db.students.splice(i, 1); saveDB(); loadAdminTab('students'); }
+    }
+    function adminAddStudent() {
+        const id = document.getElementById('new-stu-id').value.trim();
+        const password = document.getElementById('new-stu-pass').value.trim();
+        const name = document.getElementById('new-stu-name').value.trim();
+        const course = document.getElementById('new-stu-course').value;
+        const year = document.getElementById('new-stu-year').value.trim();
+
+        const selectedCode = document.getElementById('new-stu-sub-select').value;
+        const chosenSub = findCatalogSubject(selectedCode);
+        const subRoom = document.getElementById('new-stu-sub-room').value.trim() || "Rm 101";
+        const checkedDays = getCheckedDays('new-stu');
+        const subTime = document.getElementById('new-stu-sub-time').value.trim() || "7:30 AM - 9:00 AM";
+
+        if (!id || !name) return alert("Enter ID and name.");
+        if (db.students.some(s => s.id === id)) return alert("ID exists.");
+
+        db.students.push({
+            id, password, name, course, year, faceDescriptor: null,
+            downpayment: { total: 25000, paid: 5000, dueDate: "Jan 15, 2027" },
+            subjects: [{
+                code: chosenSub.code,
+                title: chosenSub.title,
+                units: chosenSub.units,
+                days: checkedDays.length ? checkedDays : ["Monday", "Wednesday"],
+                time: subTime,
+                room: subRoom,
+                attendance: "Not Marked",
+                checkedInTime: "",
+                grade: "1.50"
+            }]
+        });
+        saveDB(); loadAdminTab('students'); alert("Added student with schedule.");
+    }
+    function adminSaveSubject(stuIdx, subIdx) {
+        const sub = db.students[stuIdx].subjects[subIdx];
+        const selectedCode = document.getElementById(`sub-select-${subIdx}`).value;
+        const chosenSub = findCatalogSubject(selectedCode);
+        const checkedDays = getCheckedDays(`edit-sub-${subIdx}`);
+
+        sub.code = chosenSub.code;
+        sub.title = chosenSub.title;
+        sub.units = chosenSub.units;
+        sub.room = document.getElementById(`sub-room-${subIdx}`).value.trim() || "TBA";
+        sub.days = checkedDays.length ? checkedDays : ["Monday"];
+        sub.time = document.getElementById(`sub-time-${subIdx}`).value.trim() || "7:30 AM - 9:00 AM";
+        saveDB(); alert("Updated.");
+    }
+    function adminDeleteSubject(stuIdx, subIdx) {
+        db.students[stuIdx].subjects.splice(subIdx, 1); saveDB(); loadAdminTab('subjects');
+    }
+    function adminAddSubject(stuIdx) {
+        const selectedCode = document.getElementById('add-sub-select').value;
+        const chosenSub = findCatalogSubject(selectedCode);
+        const room = document.getElementById('add-sub-room').value.trim();
+        const checkedDays = getCheckedDays('add-sub');
+        const time = document.getElementById('add-sub-time').value.trim();
+
+        db.students[stuIdx].subjects.push({
+            code: chosenSub.code,
+            title: chosenSub.title,
+            units: chosenSub.units,
+            days: checkedDays.length ? checkedDays : ["Monday"],
+            time: time || "1:30 PM - 3:00 PM",
+            room: room || "TBA",
+            attendance: "Not Marked",
+            checkedInTime: "",
+            grade: "1.50"
+        });
+        saveDB(); loadAdminTab('subjects'); alert("Added.");
+    }
+    function adminSavePayment(i) {
+        db.students[i].downpayment.total = Number(document.getElementById(`pay-total-${i}`).value);
+        db.students[i].downpayment.paid = Number(document.getElementById(`pay-paid-${i}`).value);
+        db.students[i].downpayment.dueDate = document.getElementById(`pay-due-${i}`).value.trim();
+        saveDB(); alert("Payment saved.");
+    }
+    function adminSaveTeacher(i) {
+        const t = db.teachers[i];
+        t.name = document.getElementById(`adm-tch-name-${i}`).value.trim();
+        t.department = document.getElementById(`adm-tch-dept-${i}`).value.trim();
+        t.handledCourse = document.getElementById(`adm-tch-course-${i}`).value.trim();
+        const selectedCode = document.getElementById(`adm-tch-sched-${i}`).value;
+        const chosenSub = findCatalogSubject(selectedCode);
+        const checkedDays = getCheckedDays(`adm-tch-${i}`);
+        const time = document.getElementById(`adm-tch-time-${i}`).value.trim();
+        if (t.schedule[0]) {
+            t.schedule[0].subject = `${chosenSub.code} · ${chosenSub.title}`;
+            if (checkedDays.length) t.schedule[0].days = checkedDays;
+            if (time) t.schedule[0].time = time;
+        }
+        saveDB(); alert("Saved.");
+    }
+    function adminDeleteTeacher(i) {
+        if (confirm("Remove teacher?")) { db.teachers.splice(i, 1); saveDB(); loadAdminTab('teachers'); }
+    }
+    function adminAddTeacher() {
+        const id = document.getElementById('new-tch-id').value.trim();
+        const password = document.getElementById('new-tch-pass').value.trim();
+        const name = document.getElementById('new-tch-name').value.trim();
+        const department = document.getElementById('new-tch-dept').value.trim();
+        const handledCourse = document.getElementById('new-tch-course').value.trim();
+        const selectedCode = document.getElementById('new-tch-sub-select').value;
+        const chosenSub = findCatalogSubject(selectedCode);
+
+        if (!id || !name) return alert("Enter ID and name.");
+        if (db.teachers.some(t => t.id === id)) return alert("ID exists.");
+        db.teachers.push({
+            id, password, name, department, role: "Faculty", handledCourse, faceDescriptor: null,
+            schedule: [{ days: ["Monday", "Wednesday"], time: "7:30 AM - 9:00 AM", subject: `${chosenSub.code} · ${chosenSub.title}`, section: "Block A" }]
+        });
+        saveDB(); loadAdminTab('teachers'); alert("Added.");
+    }
+    function adminAddAdmin() {
+        const id = document.getElementById('new-adm-id').value.trim();
+        const password = document.getElementById('new-adm-pass').value.trim();
+        const name = document.getElementById('new-adm-name').value.trim();
+        if (!id || !password || !name) return alert("Fill in Admin ID, password, and name.");
+        if (db.admins.some(a => a.id.toLowerCase() === id.toLowerCase())) return alert("Admin ID already exists.");
+        db.admins.push({
+            id,
+            password,
+            name,
+            department: "ADMIN",
+            role: "Administrator",
+            faceDescriptor: null
+        });
+        saveDB();
+        loadAdminTab('admins');
+        alert("New admin account created.");
+    }
+    function adminDeleteAdmin(i) {
+        if (db.admins.length <= 1) return alert("At least one administrator must remain.");
+        if (db.admins[i].id === currentUser.id) return alert("You cannot remove your own active admin account.");
+        if (confirm(`Remove administrator ${db.admins[i].name}?`)) {
+            db.admins.splice(i, 1);
+            saveDB();
+            loadAdminTab('admins');
+        }
+    }
+</script>
+
+</body>
+</html>
