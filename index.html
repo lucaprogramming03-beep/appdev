@@ -275,18 +275,6 @@
             margin-top: 0.7rem;
         }
 
-        .demo-pill {
-            background: var(--canvas);
-            border-radius: 12px;
-            padding: 0.7rem 0.85rem;
-            font-size: 0.75rem;
-            color: var(--muted);
-            line-height: 1.5;
-            margin-bottom: 1.1rem;
-        }
-
-        .demo-pill strong { color: var(--ink); }
-
         .field { margin-bottom: 0.85rem; }
         .field label {
             display: block;
@@ -794,14 +782,10 @@
             <h2>Student Login</h2>
         </div>
 
-        <div class="demo-pill">
-            <strong>Demo:</strong> ID <code>2025-101</code> · Pass <code>1234</code> (BSIT) or ID <code>2025-102</code> · Pass <code>1234</code> (BSN)
-        </div>
-
         <form onsubmit="handleLogin(event, 'student')">
             <div class="field">
                 <label>Email / Student ID</label>
-                <input type="text" id="stu-id" class="input" placeholder="2025-101" required>
+                <input type="text" id="stu-id" class="input" placeholder="Enter student ID" required>
             </div>
             <div class="field">
                 <label>Password</label>
@@ -839,14 +823,10 @@
             <h2>Admin / Teacher Login</h2>
         </div>
 
-        <div class="demo-pill">
-            <strong>Demo:</strong> Admin <code>admin-01</code> (<code>ADMIN</code>) or Teacher <code>prof-01</code> (<code>CITE</code>) · Pass <code>1234</code>
-        </div>
-
         <form onsubmit="handleLogin(event, 'staff')">
             <div class="field">
                 <label>Email / Employee ID</label>
-                <input type="text" id="emp-id" class="input" placeholder="admin-01 or prof-01" required>
+                <input type="text" id="emp-id" class="input" placeholder="Enter employee ID" required>
             </div>
             <div class="field">
                 <label>Password</label>
