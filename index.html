@@ -885,13 +885,13 @@
             <div class="avatar" id="stu-avatar">ST</div>
         </div>
 
-        <div id="student-menu" class="taskbar-dropdown open">
-            <div class="nav-item active" onclick="loadStudentTab('attendance', this)">📋 Attendance</div>
-            <div class="nav-item" onclick="loadStudentTab('grade', this)">📊 Grades</div>
-            <div class="nav-item" onclick="loadStudentTab('schedule', this)">📅 Schedule</div>
-            <div class="nav-item" onclick="loadStudentTab('downpayment', this)">💳 Downpayment</div>
-            <div class="nav-item" onclick="loadStudentTab('info', this)">👤 Student Info</div>
-            <div class="nav-item" onclick="loadStudentTab('subject', this)">📚 Subjects</div>
+        <div id="student-menu" class="taskbar-dropdown">
+            <div class="nav-item active" data-tab="attendance" onclick="loadStudentTab('attendance', this)">📋 Attendance</div>
+            <div class="nav-item" data-tab="grade" onclick="loadStudentTab('grade', this)">📊 Grades</div>
+            <div class="nav-item" data-tab="schedule" onclick="loadStudentTab('schedule', this)">📅 Schedule</div>
+            <div class="nav-item" data-tab="downpayment" onclick="loadStudentTab('downpayment', this)">💳 Downpayment</div>
+            <div class="nav-item" data-tab="info" onclick="loadStudentTab('info', this)">👤 Student Info</div>
+            <div class="nav-item" data-tab="subject" onclick="loadStudentTab('subject', this)">📚 Subjects</div>
             <div class="nav-divider"></div>
             <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
             <div class="nav-item danger" onclick="logout()">Log Out</div>
@@ -913,11 +913,11 @@
             <div class="avatar" id="emp-avatar" style="background: var(--gold); color: var(--navy);">FC</div>
         </div>
 
-        <div id="teacher-menu" class="taskbar-dropdown open">
-            <div class="nav-item active" onclick="loadTeacherTab('attendance', this)">📋 Attendance</div>
-            <div class="nav-item" onclick="loadTeacherTab('grades', this)">📝 Student Grades</div>
-            <div class="nav-item" onclick="loadTeacherTab('schedule', this)">📅 Schedule</div>
-            <div class="nav-item" onclick="loadTeacherTab('info', this)">👨‍🏫 Teacher Info</div>
+        <div id="teacher-menu" class="taskbar-dropdown">
+            <div class="nav-item active" data-tab="attendance" onclick="loadTeacherTab('attendance', this)">📋 Attendance</div>
+            <div class="nav-item" data-tab="grades" onclick="loadTeacherTab('grades', this)">📝 Student Grades</div>
+            <div class="nav-item" data-tab="schedule" onclick="loadTeacherTab('schedule', this)">📅 Schedule</div>
+            <div class="nav-item" data-tab="info" onclick="loadTeacherTab('info', this)">👨‍🏫 Teacher Info</div>
             <div class="nav-divider"></div>
             <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
             <div class="nav-item danger" onclick="logout()">Log Out</div>
@@ -939,12 +939,12 @@
             <div class="avatar" id="admin-avatar">AD</div>
         </div>
 
-        <div id="admin-menu" class="taskbar-dropdown open">
-            <div class="nav-item active" onclick="loadAdminTab('students', this)">🎓 Students</div>
-            <div class="nav-item" onclick="loadAdminTab('subjects', this)">📚 Subjects & Schedule</div>
-            <div class="nav-item" onclick="loadAdminTab('payments', this)">💳 Payments</div>
-            <div class="nav-item" onclick="loadAdminTab('teachers', this)">👨‍🏫 Teachers</div>
-            <div class="nav-item" onclick="loadAdminTab('admins', this)">🛡️ Admins</div>
+        <div id="admin-menu" class="taskbar-dropdown">
+            <div class="nav-item active" data-tab="students" onclick="loadAdminTab('students', this)">🎓 Students</div>
+            <div class="nav-item" data-tab="subjects" onclick="loadAdminTab('subjects', this)">📚 Subjects & Schedule</div>
+            <div class="nav-item" data-tab="payments" onclick="loadAdminTab('payments', this)">💳 Payments</div>
+            <div class="nav-item" data-tab="teachers" onclick="loadAdminTab('teachers', this)">👨‍🏫 Teachers</div>
+            <div class="nav-item" data-tab="admins" onclick="loadAdminTab('admins', this)">🛡️ Admins</div>
             <div class="nav-divider"></div>
             <div class="nav-item" onclick="enrollFaceForLoggedInUser()">📸 Update Face ID</div>
             <div class="nav-item danger" onclick="logout()">Log Out</div>
@@ -980,6 +980,7 @@
     const SUPABASE_URL = 'https://bqbwxpmgkvsoetldgjew.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_MBGMBwxDddEkNLtZU5aLDg_o_XpaTOK';
     const STORAGE_KEY = 'sjcm_portal_clean_v5';
+    const SESSION_KEY = 'sjcm_portal_session_v1';
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
         : null;
@@ -1093,22 +1094,45 @@
     let db = normalizeDB(JSON.parse(localStorage.getItem(STORAGE_KEY)));
     let currentUser = null;
     let currentRole = null;
+    let currentTab = null;
     let tempRegisteredDescriptor = null;
     let selectedStudentSchedDay = "All";
     let selectedTeacherSchedDay = "All";
 
+    function persistSession(role, userId, tab) {
+        if (!role || !userId) return;
+        const prev = getSavedSession() || {};
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+            role,
+            userId,
+            tab: tab || prev.tab || null
+        }));
+    }
+
+    function getSavedSession() {
+        try {
+            return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearSavedSession() {
+        sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    function findUserByRoleAndId(role, userId) {
+        if (!role || !userId) return null;
+        if (role === 'student') return db.students.find(s => s.id === userId) || null;
+        if (role === 'teacher') return db.teachers.find(t => t.id === userId) || null;
+        if (role === 'admin') return db.admins.find(a => a.id === userId) || null;
+        return null;
+    }
+
     function refreshCurrentUserRef() {
         if (!currentUser || !currentRole) return;
-        if (currentRole === 'student') {
-            const match = db.students.find(s => s.id === currentUser.id);
-            if (match) currentUser = match;
-        } else if (currentRole === 'teacher') {
-            const match = db.teachers.find(t => t.id === currentUser.id);
-            if (match) currentUser = match;
-        } else if (currentRole === 'admin') {
-            const match = db.admins.find(a => a.id === currentUser.id);
-            if (match) currentUser = match;
-        }
+        const match = findUserByRoleAndId(currentRole, currentUser.id);
+        if (match) currentUser = match;
     }
 
     async function syncDBFromCloud() {
@@ -1213,7 +1237,15 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
         await Promise.all([syncDBFromCloud(), loadFaceModels()]);
-        setTimeout(() => navigateTo('screen-portal'), 900);
+        const saved = getSavedSession();
+        if (saved && saved.role && saved.userId) {
+            const restoredUser = findUserByRoleAndId(saved.role, saved.userId);
+            if (restoredUser) {
+                loginUser(restoredUser, saved.role, saved.tab);
+                return;
+            }
+        }
+        setTimeout(() => navigateTo('screen-portal'), 600);
     });
 
     async function startFaceCapture(mode) {
@@ -1412,31 +1444,52 @@
         }
     }
 
-    function loginUser(user, role) {
+    function setActiveNavItem(menuId, tabName) {
+        const items = document.querySelectorAll(`#${menuId} .nav-item[data-tab]`);
+        items.forEach(item => {
+            item.classList.toggle('active', item.getAttribute('data-tab') === tabName);
+        });
+    }
+
+    function loginUser(user, role, preferredTab = null) {
         currentUser = user;
         currentRole = role;
         const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
         if (role === 'student') {
+            const tab = preferredTab || 'attendance';
             document.getElementById('stu-avatar').textContent = initials;
             navigateTo('screen-student-dash');
-            document.getElementById('student-menu').classList.add('open');
-            loadStudentTab('attendance');
+            setActiveNavItem('student-menu', tab);
+            closeMenus();
+            loadStudentTab(tab);
         } else if (role === 'teacher') {
+            const tab = preferredTab || 'attendance';
             document.getElementById('emp-avatar').textContent = initials;
             navigateTo('screen-teacher-dash');
-            document.getElementById('teacher-menu').classList.add('open');
-            loadTeacherTab('attendance');
+            setActiveNavItem('teacher-menu', tab);
+            closeMenus();
+            loadTeacherTab(tab);
         } else {
+            const tab = preferredTab || 'students';
             document.getElementById('admin-avatar').textContent = initials;
             navigateTo('screen-admin-dash');
-            document.getElementById('admin-menu').classList.add('open');
-            loadAdminTab('students');
+            setActiveNavItem('admin-menu', tab);
+            closeMenus();
+            loadAdminTab(tab);
         }
     }
 
     function toggleMenu(id) { document.getElementById(id).classList.toggle('open'); }
     function closeMenus() { document.querySelectorAll('.taskbar-dropdown').forEach(m => m.classList.remove('open')); }
-    function logout() { currentUser = null; currentRole = null; closeMenus(); navigateTo('screen-portal'); }
+    function logout() {
+        currentUser = null;
+        currentRole = null;
+        currentTab = null;
+        clearSavedSession();
+        closeMenus();
+        navigateTo('screen-portal');
+    }
 
     // =========================================================================
     // SCHEDULE RENDERER HELPER (DAY DROPDOWN + CHRONOLOGICAL SORT)
@@ -1512,9 +1565,10 @@
     }
 
     function loadStudentTab(tab, el) {
+        currentTab = tab;
+        if (currentUser) persistSession('student', currentUser.id, tab);
         if (el) {
-            document.querySelectorAll('#student-menu .nav-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
+            setActiveNavItem('student-menu', tab);
             closeMenus();
         }
 
@@ -1594,9 +1648,10 @@
     // TEACHER VIEWS
     // =========================================================================
     async function loadTeacherTab(tab, el) {
+        currentTab = tab;
+        if (currentUser) persistSession('teacher', currentUser.id, tab);
         if (el) {
-            document.querySelectorAll('#teacher-menu .nav-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
+            setActiveNavItem('teacher-menu', tab);
             closeMenus();
         }
         await syncDBFromCloud();
@@ -1703,9 +1758,10 @@
     }
 
     function loadAdminTab(tab, el) {
+        currentTab = tab;
+        if (currentUser) persistSession('admin', currentUser.id, tab);
         if (el) {
-            document.querySelectorAll('#admin-menu .nav-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
+            setActiveNavItem('admin-menu', tab);
             closeMenus();
         }
         const c = document.getElementById('admin-content');
