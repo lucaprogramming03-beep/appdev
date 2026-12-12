@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Saint Jude College of Manila - Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
     <style>
         :root {
@@ -702,7 +703,7 @@
         </div>
         <h1>SAINT JUDE COLLEGE<br>OF MANILA</h1>
         <div class="loader-bar"><div class="loader-fill"></div></div>
-        <p style="font-size: 0.8rem; opacity: 0.75;">Loading school portal...</p>
+        <p style="font-size: 0.8rem; opacity: 0.75;">Syncing cloud portal...</p>
     </div>
 
     <!-- 2. PORTAL SELECTION -->
@@ -973,6 +974,16 @@
 </div>
 
 <script>
+    // =========================================================================
+    // SUPABASE CLOUD CLIENT (VISUAL TABLE: `portal_state` with `key` & `payload`)
+    // =========================================================================
+    const SUPABASE_URL = 'https://bqbwxpmgkvsoetldgjew.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_MBGMBwxDddEkNLtZU5aLDg_o_XpaTOK';
+    const STORAGE_KEY = 'sjcm_portal_clean_v5';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+
     const DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const SHORT_DAYS = {
         Monday: "Mon",
@@ -983,7 +994,6 @@
         Saturday: "Sat"
     };
 
-    // Predefined Subject Catalog (dropdown choices instead of manual typing)
     const SUBJECT_CATALOG = [
         // BSIT
         { code: "ITE 101", title: "Introduction to Computing", units: 3, course: "BSIT" },
@@ -1005,7 +1015,7 @@
         // BSHM
         { code: "HM 101", title: "Macro Perspective of Tourism", units: 3, course: "BSHM" },
         { code: "HM 202", title: "Kitchen Essentials & Food Prep", units: 3, course: "BSHM" },
-        // General Education (Available to all courses)
+        // General Education
         { code: "GEN 001", title: "Purposive Communication", units: 3, course: "ALL" },
         { code: "GEN 005", title: "The Contemporary World", units: 3, course: "ALL" },
         { code: "GEN 008", title: "Understanding the Self", units: 3, course: "ALL" },
@@ -1070,22 +1080,81 @@
         ]
     };
 
-    let db = JSON.parse(localStorage.getItem('sjcm_portal_clean_v5')) || structuredClone(DEFAULT_DB);
-    if (!db.admins) db.admins = structuredClone(DEFAULT_DB.admins);
+    function normalizeDB(raw) {
+        const merged = {
+            admins: Array.isArray(raw?.admins) ? raw.admins : structuredClone(DEFAULT_DB.admins),
+            students: Array.isArray(raw?.students) ? raw.students : structuredClone(DEFAULT_DB.students),
+            teachers: Array.isArray(raw?.teachers) ? raw.teachers : structuredClone(DEFAULT_DB.teachers)
+        };
+        if (!merged.admins.length) merged.admins = structuredClone(DEFAULT_DB.admins);
+        return merged;
+    }
 
+    let db = normalizeDB(JSON.parse(localStorage.getItem(STORAGE_KEY)));
     let currentUser = null;
     let currentRole = null;
     let tempRegisteredDescriptor = null;
     let selectedStudentSchedDay = "All";
     let selectedTeacherSchedDay = "All";
 
+    function refreshCurrentUserRef() {
+        if (!currentUser || !currentRole) return;
+        if (currentRole === 'student') {
+            const match = db.students.find(s => s.id === currentUser.id);
+            if (match) currentUser = match;
+        } else if (currentRole === 'teacher') {
+            const match = db.teachers.find(t => t.id === currentUser.id);
+            if (match) currentUser = match;
+        } else if (currentRole === 'admin') {
+            const match = db.admins.find(a => a.id === currentUser.id);
+            if (match) currentUser = match;
+        }
+    }
+
+    async function syncDBFromCloud() {
+        if (!supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from('portal_state')
+                .select('payload')
+                .eq('key', STORAGE_KEY)
+                .maybeSingle();
+
+            if (error) {
+                console.warn('Supabase read warning:', error.message);
+                return;
+            }
+
+            if (data && data.payload) {
+                db = normalizeDB(data.payload);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+                refreshCurrentUserRef();
+            } else {
+                const { error: insertErr } = await supabaseClient
+                    .from('portal_state')
+                    .upsert({ key: STORAGE_KEY, payload: db }, { onConflict: 'key' });
+                if (insertErr) console.warn('Supabase seed warning:', insertErr.message);
+            }
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err.message);
+        }
+    }
+
     function saveDB() {
-        localStorage.setItem('sjcm_portal_clean_v5', JSON.stringify(db));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if (!supabaseClient) return;
+        supabaseClient
+            .from('portal_state')
+            .upsert({ key: STORAGE_KEY, payload: db }, { onConflict: 'key' })
+            .then(({ error }) => {
+                if (error) console.warn('Supabase save warning:', error.message);
+            });
     }
 
     function resetDatabase() {
-        localStorage.removeItem('sjcm_portal_clean_v5');
+        localStorage.removeItem(STORAGE_KEY);
         db = structuredClone(DEFAULT_DB);
+        saveDB();
         alert("Demo data reset.");
     }
 
@@ -1143,8 +1212,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-        await loadFaceModels();
-        setTimeout(() => navigateTo('screen-portal'), 1300);
+        await Promise.all([syncDBFromCloud(), loadFaceModels()]);
+        setTimeout(() => navigateTo('screen-portal'), 900);
     });
 
     async function startFaceCapture(mode) {
@@ -1524,13 +1593,14 @@
     // =========================================================================
     // TEACHER VIEWS
     // =========================================================================
-    function loadTeacherTab(tab, el) {
+    async function loadTeacherTab(tab, el) {
         if (el) {
             document.querySelectorAll('#teacher-menu .nav-item').forEach(i => i.classList.remove('active'));
             el.classList.add('active');
             closeMenus();
         }
-        db = JSON.parse(localStorage.getItem('sjcm_portal_clean_v5')) || db;
+        await syncDBFromCloud();
+        db = normalizeDB(JSON.parse(localStorage.getItem(STORAGE_KEY)) || db);
 
         const c = document.getElementById('teacher-content');
         const hero = `
